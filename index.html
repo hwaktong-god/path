@@ -144,7 +144,7 @@ ul.need li{margin:3px 0}
 #cover .ko{font-size:20px;font-weight:700}
 #cover .meta{font-size:14px;color:#c9d3e3;margin-top:6px}
 #cover .load{width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:30px;overflow:hidden}
-#cover .load b{display:block;height:100%;width:0;background:var(--gold);animation:load 1.5s ease forwards}
+#cover .load b{display:block;height:100%;width:0;background:var(--gold);animation:load 2s ease forwards}
 #cover .go{margin-top:30px;border:0;border-radius:14px;background:var(--gold);color:var(--navy);font-size:18px;font-weight:800;padding:15px 46px}
 #cover .brand{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center}
 #cover .brand span{background:#fff;border-radius:12px;padding:8px 14px;display:inline-flex}
@@ -508,7 +508,7 @@ function renderResult(){
   <a class="cta line" href="tel:${CONTACT.tel}">📞 전화 상담 ${CONTACT.tel}</a>
   <a class="cta line" href="${CONTACT.blog}" target="_blank" rel="noopener">학원 소개 보기</a></div></div>`;
   // 실험용 버튼
-  h+=`<div class="exp"><div class="tag">시험판 · 실험용 (남길지 나중에 정해요)</div>
+  h+=`<div class="exp"><div class="tag">결과 저장 · 공유</div>
   <div class="grid2"><button data-img>결과 이미지 저장</button><button data-share>친구도 해 보기</button></div></div>`;
   h+=`<button class="cta line" data-restart style="margin-top:4px">처음부터 다시 하기</button>
   <div class="foot">참고용 습관 점검입니다<br>🔒 답은 어디에도 기록되거나 전송되지 않아요<br>${CONTACT.name}</div>`;
@@ -605,7 +605,7 @@ app.addEventListener('click',e=>{
   }
 });
 
-/* ---------- 표지: 기본은 1.5초 뒤 자동, 주소에 ?cover=btn 이면 버튼 ---------- */
+/* ---------- 표지: 기본은 2초 뒤 자동 (11/27 원장님), 주소에 ?cover=btn 이면 버튼 ---------- */
 (function(){
   const c=document.getElementById('cover');
   const btnMode=new URLSearchParams(location.search).get('cover')==='btn';
@@ -616,7 +616,7 @@ app.addEventListener('click',e=>{
     document.getElementById('cover-skip').hidden=true;
     const g=document.getElementById('cover-go'); g.hidden=false; g.addEventListener('click',close);
   } else {
-    setTimeout(close,1700);
+    setTimeout(close,2200);
     c.addEventListener('click',close);
   }
 })();
