@@ -270,6 +270,16 @@ const RISK={
 const CONTACT={tel:'032-814-4006',sms:'01047474006',blog:'https://blog.naver.com/firstclasssolution',name:'일등급솔루션학원'};
 const PLAN_STEPS=['첫 2주','1개월','2개월','3개월','6개월'];
 const GRADES=['중1','중2','중3','고1','고2','고3'];
+/* 12/15 원장님 "넣자": 결과 화면까지 온 사람 수만 이름 없이 셈 (응답자·학년만 보냄. 이름·연락처·답은 보내지 않음).
+   받는 곳 = P.A.T.H. 정식 진단 앱(Quick.gs), 시트 'PATH 진단기록' 탭 '간이판_완료'. 주소 끝 ?test=1 이면 '시험'으로 따로 셈 */
+const COUNT_URL='https://script.google.com/macros/s/AKfycbw60IqnF5M_iEYDQbtcOLEGMjy66cGiTAHvW5yidU58YaoVa_lW-YdTQUk19jNp-0VD/exec';
+function countDone(){
+  try{
+    const body=JSON.stringify({t:'quick_done',who:S.who,grade:S.grade,test:/[?&]test=1/.test(location.search)?1:0});
+    if(navigator.sendBeacon&&navigator.sendBeacon(COUNT_URL,new Blob([body],{type:'text/plain'}))) return;
+    fetch(COUNT_URL,{method:'POST',mode:'no-cors',body,keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
 </script>
 
 <!-- ========== 판정 (판정시험기 v1의 status / weight / evaluate 와 같은 동작) ========== -->
@@ -338,7 +348,7 @@ function evaluate(S){
 
 <!-- ========== 화면 ========== -->
 <script id="ui">
-const S={who:null,grade:null,a:{},e5:[],e6item:null};
+const S={who:null,grade:null,a:{},e5:[],e6item:null,counted:false};
 let cur='intro';           // 지금 화면 id
 const app=document.getElementById('app');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -392,7 +402,7 @@ function renderIntro(){
     <div class="chips">${GRADES.map(g=>`<button class="chip" data-grade="${g}" aria-pressed="${S.grade===g}">${g}</button>`).join('')}</div>
     <button class="cta" id="start" ${S.who&&S.grade?'':'disabled'}>시작하기</button>
     <div class="note">지난 <b>한 달</b>을 떠올리며 답해 주세요.</div>
-    <div class="safe">🔒 <b>안심하세요.</b> 이름·연락처를 묻지 않아요. 답은 이 화면 안에서만 계산되고, <b>어디에도 기록되거나 전송되지 않아요.</b> 창을 닫으면 모두 사라져요.</div>
+    <div class="safe">🔒 <b>안심하세요.</b> 이름·연락처를 묻지 않아요. 답은 이 화면 안에서만 계산되고, <b>어디에도 기록되지 않아요.</b> 끝까지 해 본 사람 수만 이름 없이 세요. 창을 닫으면 모두 사라져요.</div>
   </div>`;
 }
 
@@ -445,6 +455,7 @@ function resultCode(R){
   return `P-${R.stage}-${t}-${R.weak||'없음'}`;
 }
 function renderResult(){
+  if(!S.counted){S.counted=true; countDone();}   // 한 번 끝까지 = 한 번만 (뒤로 갔다 와도 다시 안 셈)
   const R=evaluate(S), TY=R.typeKey&&TYPES[R.typeKey];
   let h='';
   // 위험 신호
@@ -511,7 +522,7 @@ function renderResult(){
   h+=`<div class="exp"><div class="tag">결과 저장 · 공유</div>
   <div class="grid2"><button data-img>결과 이미지 저장</button><button data-share>친구도 해 보기</button></div></div>`;
   h+=`<button class="cta line" data-restart style="margin-top:4px">처음부터 다시 하기</button>
-  <div class="foot">참고용 습관 점검입니다<br>🔒 답은 어디에도 기록되거나 전송되지 않아요<br>${CONTACT.name}</div>`;
+  <div class="foot">참고용 습관 점검입니다<br>🔒 답은 어디에도 기록되지 않아요. 끝까지 해 본 사람 수만 이름 없이 세요<br>${CONTACT.name}</div>`;
   app.innerHTML=h;
 }
 
@@ -578,7 +589,7 @@ app.addEventListener('click',e=>{
   if(b.id==='start'){return go('P1');}
   if('back' in d) return prev();
   if('next' in d) return next();
-  if('restart' in d){S.who=null;S.grade=null;S.a={};S.e5=[];S.e6item=null; return go('intro');}
+  if('restart' in d){S.who=null;S.grade=null;S.a={};S.e5=[];S.e6item=null;S.counted=false; return go('intro');}
   if('img' in d) return saveImage();
   if('share' in d) return share();
   if('copy' in d) return copyCode();
